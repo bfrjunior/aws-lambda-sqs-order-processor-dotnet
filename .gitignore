@@ -1,0 +1,56 @@
+## .NET Core
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.dll
+*.pdb
+*.exe
+
+## Visual Studio / Rider
+.vs/
+.idea/
+*.swp
+*.swo
+*~
+
+## Build results
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Bb]in/
+[Oo]bj/
+
+## NuGet
+*.nupkg
+*.snupkg
+packages/
+.nuget/
+
+## Test results
+TestResults/
+*.trx
+
+## User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+## Environment
+.env
+.env.local
+appsettings.*.json
+!appsettings.Development.json
+!appsettings.json
+
+## OS
+.DS_Store
+Thumbs.db
+
+## AWS
+*.pem
+*.key
