@@ -1,0 +1,6 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/OrderProcessorLambda/OrderProcessorLambda.csproj" />
+    <Project Path="src/OrdersApi/OrdersApi.csproj" />
+  </Folder>
+</Solution>
