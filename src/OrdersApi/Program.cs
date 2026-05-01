@@ -1,44 +1,36 @@
-var builder = WebApplication.CreateBuilder(args);
+using Amazon.SimpleNotificationService;
+using Amazon.SimpleNotificationService.Model;
+using System.Text.Json;
 
-// Add services to the container.
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+builder.Services.AddAWSService<IAmazonSimpleNotificationService>();
 
 var app = builder.Build();
+app.UseSwagger();
+app.UseSwaggerUI();
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
+app.MapPost("/orders", async (CreateOrderRequest request, IAmazonSimpleNotificationService sns) =>
 {
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+    var order = new
+    {
+        OrderId = Guid.NewGuid(),
+        request.CustomerEmail,
+        request.ProductName,
+        request.Quantity,
+        request.TotalAmount
+    };
 
-app.UseHttpsRedirection();
+    await sns.PublishAsync(new PublishRequest
+    {
+        TopicArn = builder.Configuration["AWS:SnsTopicArn"],
+        Message = JsonSerializer.Serialize(order)
+    });
 
-var summaries = new[]
-{
-    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
-};
-
-app.MapGet("/weatherforecast", () =>
-{
-    var forecast =  Enumerable.Range(1, 5).Select(index =>
-        new WeatherForecast
-        (
-            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
-            Random.Shared.Next(-20, 55),
-            summaries[Random.Shared.Next(summaries.Length)]
-        ))
-        .ToArray();
-    return forecast;
-})
-.WithName("GetWeatherForecast")
-.WithOpenApi();
+    return Results.Accepted(value: new { order.OrderId, Status = "Publicado na fila" });
+});
 
 app.Run();
 
-record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
-{
-    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
-}
+record CreateOrderRequest(string CustomerEmail, string ProductName, int Quantity, decimal TotalAmount);
