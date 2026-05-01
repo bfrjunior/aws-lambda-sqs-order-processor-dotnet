@@ -1,6 +1,7 @@
 using Amazon.Lambda.Core;
 using Amazon.Lambda.SQSEvents;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 [assembly: LambdaSerializer(typeof(Amazon.Lambda.Serialization.SystemTextJson.DefaultLambdaJsonSerializer))]
 
@@ -18,7 +19,8 @@ public class Function
         {
             try
             {
-                var order = JsonSerializer.Deserialize<OrderMessage>(message.Body)!;
+                var snsEnvelope = JsonSerializer.Deserialize<SnsEnvelope>(message.Body)!;
+                var order = JsonSerializer.Deserialize<OrderMessage>(snsEnvelope.Message)!;
                 context.Logger.LogInformation(
                     $"Processando pedido {order.OrderId} — {order.ProductName} x{order.Quantity} para {order.CustomerEmail}");
 
@@ -41,3 +43,4 @@ public class Function
     }
 }
 public record OrderMessage(Guid OrderId, string CustomerEmail, string ProductName, int Quantity, decimal TotalAmount);
+public record SnsEnvelope([property: JsonPropertyName("Message")] string Message);
